@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Healthcare Data Pipeline Case Study | Zachary T. Wallace</title>
+<meta name="description" content="Case study: an end-to-end healthcare analytics pipeline on Databricks and dbt. 1,041 synthetic patients, 45K encounters, 25 tests in CI and a daily orchestrated job.">
+<meta name="author" content="Zachary T. Wallace">
+<meta name="theme-color" content="#050b18">
+<link rel="canonical" href="https://zacharytwallace.github.io/healthcare-pipeline.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Healthcare Data Pipeline | Zachary T. Wallace">
+<meta property="og:description" content="Bronze to gold on Databricks and dbt, tested in CI and run daily as code.">
+<meta property="og:url" content="https://zacharytwallace.github.io/healthcare-pipeline.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#dashboard">Skip to results</a>
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Zachary T. Wallace, home">
+      <span class="mark" aria-hidden="true">ZTW</span>
+      <span>Zachary T. Wallace</span>
+    </a>
+    <div class="navlinks">
+      <a class="hide-sm" href="index.html#work">Work</a>
+      <a class="hide-sm" href="https://github.com/zacharytwallace/healthcare-data-pipeline">Code</a>
+      <a class="hide-sm" href="mailto:zacharytristanwallace@gmail.com">Email</a>
+      <a class="btn btn-primary" href="resume.pdf">Résumé</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+
+  <header class="cs-hero">
+    <div class="grid-bg"></div>
+    <div class="orb a"></div><div class="orb b"></div>
+    <div class="wrap">
+      <a class="back" href="index.html#work">← All work</a><br>
+      <span class="label">Case study · Data engineering</span>
+      <h1>Healthcare data, <span class="grad-text">bronze to gold.</span></h1>
+      <p class="sub" style="font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:60ch;margin:0 0 32px">An end-to-end analytics pipeline on synthetic patient records: ingested into Databricks Unity Catalog, modeled and tested in dbt, run daily as code, and surfaced in an AI/BI dashboard.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/zacharytwallace/healthcare-data-pipeline">View the code ↗</a>
+        <a class="btn btn-ghost" href="#dashboard">See the dashboard</a>
+      </div>
+      <div class="meta">
+        <div><div class="k">Role</div><div class="v">Solo build: design, modeling, tests, orchestration</div></div>
+        <div><div class="k">Stack</div><div class="v">Databricks · dbt · SQL · Python · DuckDB</div></div>
+        <div><div class="k">Data</div><div class="v">Synthea synthetic EHR, 1,041 Georgia patients</div></div>
+        <div><div class="k">Status</div><div class="v">Running daily · CI on every push</div></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="stats" aria-label="Pipeline at a glance">
+    <div class="wrap">
+      <div class="stat"><div class="n grad-text">1,041</div><div class="t">patients, Jan 2017 onward</div></div>
+      <div class="stat"><div class="n grad-text">45K</div><div class="t">encounters in the fact table</div></div>
+      <div class="stat"><div class="n grad-text">$146M</div><div class="t">in claims modeled</div></div>
+      <div class="stat"><div class="n grad-text">25</div><div class="t">tests: 24 data tests + 1 unit test</div></div>
+    </div>
+  </div>
+
+  <section class="block" aria-labelledby="problem-h">
+    <div class="wrap"><div class="prose">
+      <span class="label">The problem</span>
+      <h2 id="problem-h">Reporting nobody has to babysit.</h2>
+      <p>Healthcare reporting breaks in predictable ways: identifiers leak into analytics tables, a bad join quietly doubles costs, and a dashboard keeps showing yesterday's numbers because a script failed overnight and nobody noticed.</p>
+      <p>I wanted a pipeline that handles all three by design: <b>de-identify early, test every model, and refuse to publish when a test fails.</b> Synthea gives realistic EHR data (patients, encounters, conditions, payers) with none of the privacy risk, so the whole thing can be public.</p>
+    </div></div>
+  </section>
+
+  <section class="block" aria-labelledby="arch-h">
+    <div class="wrap">
+      <span class="label">Architecture</span>
+      <h2 id="arch-h">Five stages, one direction.</h2>
+      <div class="pipe">
+        <div class="stage"><div class="num">01</div><h4>Generate</h4><p>Synthea writes seeded, reproducible CSVs for 1,000+ Georgia patients.</p></div>
+        <div class="stage"><div class="num">02</div><h4>Bronze</h4><p>Raw files land in a Unity Catalog volume and load as-is into bronze tables.</p></div>
+        <div class="stage"><div class="num">03</div><h4>Silver</h4><p>dbt staging views: typed, renamed, and stripped of direct identifiers.</p></div>
+        <div class="stage"><div class="num">04</div><h4>Gold</h4><p><code>fct_encounters</code> and <code>dim_patients</code>, built for analysis.</p></div>
+        <div class="stage"><div class="num">05</div><h4>Dashboard</h4><p>Databricks AI/BI on the marts: cost, payer mix, volume trends.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="dec-h">
+    <div class="wrap">
+      <span class="label">Design decisions</span>
+      <h2 id="dec-h">The choices that matter.</h2>
+      <div class="decisions">
+        <div class="decision">
+          <div class="i grad-text">1</div>
+          <div>
+            <h3>Drop PII at the first layer, not the last</h3>
+            <p>SSNs, license and passport numbers, names, street addresses and coordinates are removed in <code>stg_synthea__patients</code>. Nothing downstream can expose what never reaches it.</p>
+            <p class="trade"><b>Trade-off:</b> analysts can't join back to identity from the marts, by design. Re-identification would need a separate, access-controlled path.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <div class="i grad-text">2</div>
+          <div>
+            <h3>One codebase, two engines</h3>
+            <p>The same dbt models run on DuckDB on a laptop and on a Databricks serverless SQL warehouse. CI uses DuckDB with a committed 33-patient sample, so every push is tested in seconds at no cloud cost.</p>
+            <p class="trade"><b>Trade-off:</b> SQL has to stay portable, so engine-specific features wait until they're clearly worth the lock-in.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <div class="i grad-text">3</div>
+          <div>
+            <h3>Tests gate the pipeline, not just the PR</h3>
+            <p>A Databricks Asset Bundle defines a daily 6 AM job: ingest, then <code>dbt build</code>. If ingest fails, dbt never runs. If a test fails, everything downstream of that model is skipped and the owner is emailed. Bad data stops instead of reaching the dashboard.</p>
+            <p class="trade"><b>Trade-off:</b> a failed test means a stale dashboard until it's fixed, which is the right failure for healthcare numbers.</p>
+          </div>
+        </div>
+        <div class="decision">
+          <div class="i grad-text">4</div>
+          <div>
+            <h3>Test the logic, not only the data</h3>
+            <p>Beyond unique, not-null, foreign key and accepted-value checks, a dbt unit test pins the age calculation on the edge cases that usually break it: birthdays, a Dec 31 birth and a Feb 29 birth. It shipped alongside a fix that made age count only full years, so that bug can't quietly return.</p>
+            <p class="trade"><b>Trade-off:</b> more tests to maintain, in exchange for a metric people can trust.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="dashboard" aria-labelledby="dash-h">
+    <div class="wrap">
+      <span class="label">Results</span>
+      <h2 id="dash-h">What the data says.</h2>
+      <figure class="shot">
+        <img src="img/dashboard-overview.webp" width="3006" height="1242" alt="Databricks dashboard overview: KPIs, claims by payer, and average cost by encounter type">
+        <figcaption>Overview: KPIs, claims by payer, average cost by encounter type</figcaption>
+      </figure>
+      <div class="findings">
+        <div class="finding"><div class="big grad-text">16×</div><p>An inpatient stay averages about $19.7K, 16 times a wellness visit, yet inpatient is only 7% of total claims.</p></div>
+        <div class="finding"><div class="big grad-text">71%</div><p>Volume wins: ambulatory visits average $4.1K but account for 71% of spend.</p></div>
+        <div class="finding"><div class="big grad-text">$13.6M</div><p>Uninsured patients paid all of their claims out of pocket. Medicaid patients paid $0.2M of $12.4M.</p></div>
+        <div class="finding"><div class="big grad-text">271</div><p>Outpatient visits in April 2021, against about 40 in a typical month. I traced the spike to the COVID-19 vaccine rollout: 833 doses between February and June.</p></div>
+      </div>
+      <figure class="shot">
+        <img src="img/dashboard-trends.webp" width="3006" height="980" alt="Databricks dashboard trends: encounters per month by class and living patients by age">
+        <figcaption>Trends: encounters per month by class, living patients by age</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="next-h">
+    <div class="wrap">
+      <span class="label">What's next</span>
+      <h2 id="next-h">Where it goes from here.</h2>
+      <ul class="next">
+        <li><b>Claims modeling.</b> About 115K claims and 1.3M line-level transactions are unused so far. Modeling them adds the payer view: claim lifecycle, primary vs. secondary insurance, denials and adjustments.</li>
+        <li><b>Incremental loads.</b> Bronze rebuilds from scratch each run. Auto Loader and incremental dbt models would process only new files.</li>
+        <li><b>A fuller star schema.</b> <code>dim_payer</code>, <code>dim_organization</code> and <code>dim_date</code> around the encounter and claim facts.</li>
+      </ul>
+
+      <div class="final" style="margin-top:72px">
+        <h2>Want the <span class="grad-text">walkthrough?</span></h2>
+        <p>I'm happy to go through the models, tests and job definition live.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="mailto:zacharytristanwallace@gmail.com">Get in touch</a>
+          <a class="btn btn-ghost" href="https://github.com/zacharytwallace/healthcare-data-pipeline">Read the code ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Zachary T. Wallace · Clemson · Mercer · Georgia Tech · Updated December 2026</span>
+    <span><a href="index.html">Home</a> · <a href="https://github.com/zacharytwallace">GitHub</a> · <a href="https://www.linkedin.com/in/zacharytwallace">LinkedIn</a></span>
+  </div>
+</footer>
+</body>
+</html>
