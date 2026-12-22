@@ -319,3 +319,38 @@ body{background:radial-gradient(1200px 700px at 80% -10%,rgba(40,70,140,.35),tra
 .card:hover,.sq:hover,.ctacard:hover{border-color:rgba(153,69,255,.6)}
 .code-thumb{background:radial-gradient(120% 90% at 100% 0%,rgba(153,69,255,.3),transparent 60%),radial-gradient(90% 80% at 0% 100%,rgba(20,241,149,.1),transparent 60%),#0d0c1c}
 .ctacard::after{background:linear-gradient(135deg,rgba(153,69,255,.35),rgba(20,241,149,.12))}
+
+/* top nav on desktop, dock on small screens */
+.topnav{display:none}
+.btn-grad{background:var(--grad);color:#07070f;font-weight:700;font-size:13px;padding:9px 18px;border-radius:999px}
+.btn-grad:hover{filter:brightness(1.1)}
+@media (min-width:901px){
+  html{scroll-padding-top:64px}
+  .dock{display:none}
+  .topnav{display:block;position:sticky;top:0;z-index:50;background:rgba(7,7,15,.7);border-bottom:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .topnav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .topnav .brand{font-weight:700;letter-spacing:-.01em}
+  .topnav .links{display:flex;gap:30px;font-size:14px;color:var(--muted)}
+  .topnav .links a:hover{color:#fff}
+  footer{padding-bottom:30px}
+  .contact{padding-bottom:90px}
+}
+/* slanted hero panels */
+.jt{position:relative;overflow:hidden;min-height:calc(100vh - 150px)}
+.jt .wrap{position:relative;z-index:2}
+.para i{border-color:rgba(153,69,255,.45);background:linear-gradient(135deg,rgba(153,69,255,.28),rgba(153,69,255,.03));animation:float 9s ease-in-out infinite alternate}
+.para i:nth-child(2){border-color:rgba(20,241,149,.45);background:linear-gradient(135deg,rgba(20,241,149,.2),rgba(20,241,149,.02));animation-duration:12s}
+.para i:nth-child(3){border-color:rgba(95,168,232,.4);background:linear-gradient(135deg,rgba(95,168,232,.2),rgba(95,168,232,.02));animation-duration:10s}
+.para i:nth-child(4){border-color:rgba(212,175,55,.5);background:linear-gradient(135deg,rgba(212,175,55,.25),rgba(212,175,55,.03))}
+@keyframes float{from{transform:skewX(-18deg) translateY(-10px)}to{transform:skewX(-18deg) translateY(14px)}}
+/* logo strip */
+.builtwith{margin:0 auto;padding:0 0 34px}
+.builtwith .names{color:#a9a6c4;justify-content:space-between}
+.builtwith .names span{display:inline-flex;align-items:center;gap:9px}
+.builtwith .names span:hover{color:#fff}
+/* contact banner */
+.contact .banner{padding:72px 24px;border-radius:28px;border:1px solid rgba(153,69,255,.4);background:radial-gradient(70% 120% at 0% 0%,rgba(153,69,255,.5),transparent 65%),radial-gradient(70% 120% at 100% 100%,rgba(20,241,149,.32),transparent 65%),#0e0d1b}
+.contact .banner p{color:#c9c6dc}
+@media (max-width:900px){.para{opacity:.3}.builtwith .names{justify-content:flex-start}}
+.para{-webkit-mask-image:linear-gradient(#000 55%,transparent 98%);mask-image:linear-gradient(#000 55%,transparent 98%);height:100%}
+.builtwith .names{font-size:15px;gap:12px 20px}
